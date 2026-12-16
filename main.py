@@ -49,7 +49,7 @@ class BookManagement:
 
     def del_book (self):  #删除
         book_id=input('输入要删除的图书id').strip()
-        res=self.search_book('id',book_id)
+        res=self.search_book('book_id',book_id)
         if res.empty:
             print('该图书不存在')
         else:
@@ -101,10 +101,10 @@ class BorrowManagement:
                 #修改库存
                 #self.bookinfo[self.bookinfo['图书编号']==book_bid]['可借阅数'] -=1
                 #这种链式索引 `df[条件]['列']`，pandas 有可能触发 `SettingWithCopyWarning`，修改不一定生效！
+                borrow_id=self.next_borrow_id()
                 self.book_mgr.bookinfo.loc[self.book_mgr.bookinfo['图书编号'] == book_id, "可借阅数"] = avail_count - 1
                 print(search_res,'借阅成功')
 
-                borrow_id=self.next_borrow_id()
                 new_record = pd.DataFrame([{
                     '借阅编号': borrow_id,
                     '借阅人': name,
@@ -127,12 +127,14 @@ class BorrowManagement:
             print('记录不存在')
             return
         else:
-            if search_res.loc[0, '是否还书']==False:
+            # 使用search_res.loc[0, ...]。只有原索引为0的JY0001恰好能取到；归还
+            # JY0002（索引1）或新增的JY0004（索引3）都会报KeyError: 0。应改成search_res.iloc[0]
+            if search_res.iloc[0]['是否还书']==False:
                 print(f'查找到：\n{search_res}')
-                book_id=search_res.loc[0,'图书编号']
+                book_id=search_res.iloc[0]['图书编号']
                 self.book_mgr.borrowrecord.loc[self.book_mgr.borrowrecord['借阅编号'] ==borrow_id,'还书时间']=str(date.today())
                 self.book_mgr.borrowrecord.loc[self.book_mgr.borrowrecord['借阅编号'] == borrow_id, '是否还书'] = True
-                self.book_mgr.bookinfo.loc[self.book_mgr.borrowrecord['图书编号'] == book_id,'可借阅数']+=1
+                self.book_mgr.bookinfo.loc[self.book_mgr.bookinfo['图书编号'] == book_id,'可借阅数']+=1
                 print('成功')
                 print(self.book_mgr.borrowrecord)#测试阶段没有写回 csv
             else:
