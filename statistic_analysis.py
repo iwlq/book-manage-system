@@ -12,7 +12,6 @@ class StatisticAnalysis:
         result = pd.merge(cnt_series, self.book_mgr.bookinfo[["图书编号", "书名"]], on="图书编号", how="left")
         # 调换顺序：书名放前面，借阅次数在后.并进行排序
         result = result[["图书编号", "书名", "借阅次数"]].sort_values('借阅次数',ascending=False)
-
         return result
 
     def book_count(self):
@@ -28,3 +27,6 @@ class StatisticAnalysis:
         return total
 
 
+a = main.BookManagement()
+b = StatisticAnalysis(a)
+print(b.borrow_statistic())
