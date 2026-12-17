@@ -27,6 +27,3 @@ class StatisticAnalysis:
         return total
 
 
-a = main.BookManagement()
-b = StatisticAnalysis(a)
-print(b.borrow_statistic())

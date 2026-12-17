@@ -4,10 +4,17 @@ import pandas as pd
 # 先做基础的图书信息管理 怎删改查
 class BookManagement:
     def __init__(self):
-        #应当补充读数据时的try/except 处理
-        self.bookinfo = pd.read_csv('BookInfo.csv',dtype={"图书编号": str})
-        self.borrowrecord = pd.read_csv('BorrowRecord.csv', dtype={"图书编号": str,"借阅编号": str})
-            #dtype={"图书编号": str}读取时强制指定这一列是字符串，不让它自动转数字
+        try:
+            self.bookinfo = pd.read_csv('BookInfo.csv', dtype={"图书编号": str})
+            self.borrowrecord = pd.read_csv(
+                'BorrowRecord.csv', dtype={"图书编号": str, "借阅编号": str}
+            )
+        except FileNotFoundError as e:
+            raise RuntimeError(f"初始化失败，找不到数据文件: {e}") from e
+        except pd.errors.EmptyDataError as e:
+            raise RuntimeError(f"初始化失败，数据文件为空: {e}") from e
+        except Exception as e:
+            raise RuntimeError(f"初始化失败: {e}") from e
 
 
     # 公用保存csv函数
@@ -67,6 +74,8 @@ class BookManagement:
             res=self.bookinfo[self.bookinfo['图书编号']==keyword]
         elif search_type=='book_name':
             res=self.bookinfo[self.bookinfo['书名'] == keyword]
+        elif search_type == 'category':
+            res = self.bookinfo[self.bookinfo['类别'] == keyword]
         elif search_type=='fuzzy':
             res=self.bookinfo[self.bookinfo["书名"].str.contains(keyword,na=False,case=False)|
             self.bookinfo["作者"].str.contains(keyword,na=False,case=False)|
